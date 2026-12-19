@@ -1,0 +1,36 @@
+# Default line ending
+* text=auto
+
+# Python
+*.py text eol=lf
+
+# Docker
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+.dockerignore text eol=lf
+
+# Nginx
+*.conf text eol=lf
+
+# Jenkins
+Jenkinsfile text eol=lf
+
+# Frontend
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+
+# Documentation
+*.md text eol=lf
+*.txt text eol=lf
+
+# Shell Script
+*.sh text eol=lf
+
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
