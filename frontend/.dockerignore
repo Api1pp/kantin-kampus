@@ -1,0 +1,7 @@
+*
+!index.html
+!style.css
+!app.js
+!assets/
+!assets/**
+!nginx.conf
