@@ -141,5 +141,107 @@ class TestKantin(unittest.TestCase):
         self.assertEqual(self.detail(oid)["status"], "Dimasak")
 
 
+    def test_health_endpoint(self):
+        r = self.client.get("/health")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json["status"], "healthy")
+        self.assertEqual(r.json["database"], "connected")
+
+    def test_container_id(self):
+        r = self.client.get("/api/menu")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json["container_id"])
+
+    def test_handled_by_header(self):
+        r = self.client.get("/health")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("X-Handled-By", r.headers)
+        self.assertEqual(r.headers["X-Handled-By"], r.json["container_id"])
+
+    def test_put_status(self):
+        oid = self.create()["order_id"]
+        r = self.client.put(f"/api/orders/{oid}/status", json={"status": "Dimasak"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json["status"], "Dimasak")
+        self.assertEqual(self.detail(oid)["status"], "Dimasak")
+
+    def test_delete_order(self):
+        oid = self.create()["order_id"]
+        r = self.client.delete(f"/api/orders/{oid}")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json["success"])
+        self.assertEqual(self.client.get(f"/api/orders/{oid}").status_code, 404)
+        with closing(backend.get_db_connection()) as db:
+            count = db.execute(
+                "SELECT COUNT(*) FROM order_items WHERE order_id = ?", (oid,)
+            ).fetchone()[0]
+        self.assertEqual(count, 0)
+
+    def test_delete_order_not_found(self):
+        r = self.client.delete("/api/orders/999")
+        self.assertEqual(r.status_code, 404)
+        self.assertFalse(r.json["success"])
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+    def test_health_endpoint(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["status"], "healthy")
+        self.assertEqual(response.json["database"], "connected")
+
+    def test_container_id(self):
+        response = self.client.get("/api/menu")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("container_id", response.json)
+        self.assertTrue(response.json["container_id"])
+
+    def test_handled_by_header(self):
+        response = self.client.get("/health")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("X-Handled-By", response.headers)
+        self.assertEqual(
+            response.headers["X-Handled-By"],
+            response.json["container_id"]
+        )
+
+    def test_put_status(self):
+        oid = self.create()["order_id"]
+
+        response = self.client.put(
+            f"/api/orders/{oid}/status",
+            json={"status": "Dimasak"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["status"], "Dimasak")
+        self.assertEqual(self.detail(oid)["status"], "Dimasak")
+
+    def test_delete_order(self):
+        oid = self.create()["order_id"]
+
+        response = self.client.delete(
+            f"/api/orders/{oid}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json["success"])
+
+        detail = self.client.get(f"/api/orders/{oid}")
+        self.assertEqual(detail.status_code, 404)
+
+        with closing(backend.get_db_connection()) as db:
+            count = db.execute(
+                "SELECT COUNT(*) FROM order_items WHERE order_id = ?",
+                (oid,)
+            ).fetchone()[0]
+
+        self.assertEqual(count, 0)
+
+    def test_delete_order_not_found(self):
+        response = self.client.delete("/api/orders/999")
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(response.json["success"])

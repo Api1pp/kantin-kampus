@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>KantinKita · Kantin Kampus</title>
+    <link rel="icon" href="assets/icons/logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#beranda"
+          ><img src="assets/icons/logo.svg" width="39" alt="" />Kantin<span
+            >Kita</span
+          ></a
+        >
+        <nav>
+          <a href="#beranda">Beranda</a><a href="#menu">Menu</a
+          ><a href="#pesanan">Pesanan Saya</a><a href="#pengelola">Pengelola</a>
+        </nav>
+        <button id="basket">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M2 3h3l3 13h11l3-10H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0"
+            /></svg
+          >Keranjang <b id="count">0</b>
+        </button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="shop">
+        <section id="beranda">
+          <div class="eyebrow">KANTIN KAMPUS</div>
+          <h1>Pesan sekarang,<br /><span>ambil saat istirahat.</span></h1>
+          <p>Pilih menu favoritmu sebelum kelas selesai.</p>
+          <a class="cta" href="#menu">Lihat menu <span>↓</span></a>
+        </section>
+        <section id="menu">
+          <div class="row">
+            <h2>Menu hari ini</h2>
+            <label class="search"
+              ><svg viewBox="0 0 24 24">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" /></svg
+              ><input
+                type="search"
+                id="search"
+                placeholder="Cari makanan atau minuman"
+                aria-label="Cari menu"
+            /></label>
+          </div>
+          <div id="filters" class="tabs">
+            <button class="active">Semua</button><button>Makanan</button
+            ><button>Minuman</button>
+          </div>
+          <div id="grid" aria-live="polite">Memuat menu…</div>
+        </section>
+      </div>
+      <section id="orders" hidden>
+        <h2 id="title"></h2>
+        <p id="hint"></p>
+        <form id="lookup">
+          <input
+            required
+            pattern="[0-9]+"
+            inputmode="numeric"
+            placeholder="Masukkan NIM"
+            aria-label="NIM"
+          /><button>Cari pesanan</button>
+        </form>
+        <div id="stats" class="tabs"></div>
+        <div id="list"></div>
+      </section>
+      <footer>KantinKita · Kantin Kampus</footer>
+    </main>
+    <dialog id="drawer">
+      <div class="row">
+        <h2 id="heading"></h2>
+        <button class="light" id="close" aria-label="Tutup">✕</button>
+      </div>
+      <div id="content"></div>
+      <p id="error" role="alert"></p>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

@@ -2,11 +2,30 @@ import os
 import sqlite3
 from pathlib import Path
 from contextlib import closing
-
+import socket
 from flask import Flask, jsonify, request
 
 # Inisialisasi aplikasi Flask
 app = Flask(__name__)
+
+# Identitas instance backend
+CONTAINER_ID = socket.gethostname()
+
+
+# Menambahkan identitas backend pada respons
+@app.after_request
+def add_container_identity(response):
+
+    response.headers["X-Handled-By"] = CONTAINER_ID
+
+    if response.is_json:
+        data = response.get_json(silent=True)
+
+        if isinstance(data, dict):
+            data["container_id"] = CONTAINER_ID
+            response.set_data(app.json.dumps(data))
+
+    return response
 
 
 # Konfigurasi lokasi database
@@ -145,6 +164,7 @@ def index():
     }), 200
 
 # Memeriksa kondisi backend dan database
+@app.route("/health", methods=["GET"])
 @app.route("/api/health", methods=["GET"])
 def health_check():
     try:
@@ -465,7 +485,7 @@ def get_order_detail(order_id):
         }), 500
 
 # Memperbarui status pesanan
-@app.route("/api/orders/<int:order_id>/status", methods=["PATCH"])
+@app.route("/api/orders/<int:order_id>/status", methods=["PUT", "PATCH"])
 def update_order_status(order_id):
 
     # Validasi ID pesanan
@@ -550,6 +570,55 @@ def update_order_status(order_id):
         "order_id": order_id,
         "previous_status": current,
         "status": target
+    }), 200
+
+# Menghapus pesanan
+@app.route("/api/orders/<int:order_id>", methods=["DELETE"])
+def delete_order(order_id):
+
+    if not 1 <= order_id < 2**63:
+        return jsonify({
+            "success": False,
+            "message": "ID pesanan tidak valid."
+        }), 400
+
+    try:
+        with closing(get_db_connection()) as db, db:
+
+            db.execute("BEGIN IMMEDIATE")
+
+            order = db.execute("""
+                SELECT id, status
+                FROM orders
+                WHERE id = ?
+            """, (order_id,)).fetchone()
+
+            if order is None:
+                return jsonify({
+                    "success": False,
+                    "message": "Pesanan tidak ditemukan."
+                }), 404
+
+            db.execute("""
+                DELETE FROM orders
+                WHERE id = ?
+            """, (order_id,))
+
+    except sqlite3.Error:
+
+        app.logger.exception(
+            "Gagal menghapus pesanan"
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Gagal menghapus pesanan."
+        }), 500
+
+    return jsonify({
+        "success": True,
+        "message": "Pesanan berhasil dihapus.",
+        "order_id": order_id
     }), 200
 
 # Menjalankan aplikasi
