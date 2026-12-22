@@ -1,0 +1,22 @@
+name: kantin-ci
+services:
+  jenkins:
+    build: .
+    ports: ["127.0.0.1:8090:8080"]
+    volumes:
+      - home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add: ["${SOCK_GID:-0}"]
+  relay:
+    image: python:3.13-slim
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes: ["./relay.py:/relay.py:ro"]
+    command: ["python","-uB","/relay.py"]
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel","--no-autoupdate","--protocol","http2","--url","http://relay:9000"]
+volumes:
+  home:
